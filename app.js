@@ -4,10 +4,39 @@ const shut=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded',f
 menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open')));
 document.addEventListener('click',e=>{if(e.target.closest('nav a')||!e.target.closest('header'))shut();else nav.querySelectorAll('details').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 document.addEventListener('keydown',e=>e.key==='Escape'&&shut());
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// a small truck follows your scroll position, in the header and on the four-step road
+const lanes=[...document.querySelectorAll('.lane')];let due=0;
+const roll=()=>{due=0;const m=document.documentElement,p=Math.min(1,scrollY/Math.max(1,m.scrollHeight-innerHeight)),g=$('prog');g.children[0].style.width=p*100+'%';g.children[1].style.transform=`translateX(${p*innerWidth-54}px)`;
+lanes.forEach(l=>{const r=l.getBoundingClientRect();if(!r.width)return;const q=calm?1:Math.min(1,Math.max(0,(innerHeight*.92-r.bottom)/(innerHeight*.55))),v=l.firstElementChild,x=q*(r.width-v.getBoundingClientRect().width);v.style.transform=`translateX(${x}px)`;[...l.nextElementSibling.children].forEach((li,i)=>li.classList.toggle('wait',q<i*.3+.04))})};
+const ask=()=>{if(!due)due=requestAnimationFrame(roll)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);addEventListener('hashchange',ask);roll();
 if($('deal')){
-const li=[...$('deal').children],still=matchMedia('(prefers-reduced-motion:reduce)').matches;let tm;
-const play=()=>{clearInterval(tm);if(still)return;let n=1;const draw=()=>li.forEach((l,i)=>l.classList.toggle('off',i>=n));draw();tm=setInterval(()=>{n++;draw();if(n>=li.length)clearInterval(tm)},1500)};
-$('again').addEventListener('click',play);play();
+// sky and horn
+const hero=$('hero'),tb=[...document.querySelectorAll('.dash [data-t]')];
+tb.forEach(b=>b.addEventListener('click',()=>{hero.dataset.time=b.dataset.t;tb.forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+let ac;$('horn').addEventListener('click',()=>{const rig=hero.querySelector('.rig');rig.classList.remove('honk');rig.getBoundingClientRect();rig.classList.add('honk');setTimeout(()=>rig.classList.remove('honk'),900);
+try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.06);g.gain.setValueAtTime(.16,t+.7);g.gain.linearRampToValueAtTime(0,t+.95);f.connect(g).connect(ac.destination);[147,185,220,294].forEach(h=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start(t);o.stop(t+1)})}catch{}});
+// example negotiations
+const usd=n=>'$'+n.toLocaleString('en-US'),D=[['Dallas, TX to Atlanta, GA','Dry van, 781 loaded miles, 38,000 lb',781,1950,2450,2300],['Fresno, CA to Phoenix, AZ','Reefer, 590 loaded miles, 41,000 lb',590,1600,2100,1950],['Gary, IN to Nashville, TN','Flatbed, 445 loaded miles, 46,000 lb',445,1150,1650,1480]];
+const li=[...$('deal').children];let tm,di=0;
+const play=()=>{clearInterval(tm);const d=D[di];$('dl').textContent=d[0];$('di').textContent=d[1];[usd(d[3]),usd(d[4]),usd(d[5]),'$'+(d[5]/d[2]).toFixed(2)+' a mile'].forEach((x,i)=>li[i].querySelector('b').textContent=x);if(calm)return;let n=1;const draw=()=>li.forEach((l,i)=>l.classList.toggle('off',i>=n));draw();tm=setInterval(()=>{n++;draw();if(n>=li.length)clearInterval(tm)},1100)};
+$('again').addEventListener('click',()=>{di=(di+1)%D.length;play()});play();
+// negotiation game: the broker has a hidden limit and three points of patience
+const G=[['Memphis, TN to Orlando, FL','Dry van',830,1900,2350,2700],['Laredo, TX to Kansas City, MO','Reefer',930,2150,2600,3050],['Savannah, GA to Louisville, KY','Flatbed',690,1700,2100,2500],['Salt Lake City, UT to Portland, OR','Dry van',765,1650,2000,2400]];
+let gi=0,offer,open,limit,mood,L;const log=$('glog'),acts=$('gacts'),pips=[...document.querySelectorAll('.mood i')];
+const down=()=>log.scrollTop=log.scrollHeight;
+const say=(t,c='')=>{const p=document.createElement('p');p.className=c;p.textContent=t;log.append(p);down();return p};
+const btn=(t,fn,c='')=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c;b.addEventListener('click',fn);acts.append(b)};
+const paint=()=>{$('goffer').innerHTML=`${usd(offer)}<small>$${(offer/L[2]).toFixed(2)} a mile</small>`;pips.forEach((x,i)=>x.classList.toggle('on',i<mood))};
+const end=(h,...t)=>{const p=say('','end'),b=document.createElement('b');b.textContent=h;p.append(b,...t);down();acts.innerHTML='';btn('Try another load',()=>{gi=(gi+1)%G.length;start();acts.querySelector('button').focus()},'yes')};
+const finish=rate=>{offer=rate;paint();const up=rate-open,gap=limit-rate;end(`Booked at ${usd(rate)}`,up?`You raised it by ${usd(up)}. `:'You took the first offer. ',gap>0?`The broker would have paid ${usd(limit)}, so ${usd(gap)} stayed on the table.`:'That was the most this broker could pay. Well played.')};
+const walk=()=>{say('I will pass on this one. Thanks for your time.','me');end('You walked away',`Sometimes that is the right call. This broker could have paid ${usd(limit)}.`)};
+const opts=()=>{acts.innerHTML='';btn(`Accept ${usd(offer)}`,()=>{say(`${usd(offer)} works. Send the rate confirmation.`,'me');finish(offer)},'yes');if(mood>0)[100,250,450].forEach(a=>btn(`Ask ${usd(offer+a)}`,()=>counter(offer+a)));else btn('Walk away',walk)};
+const counter=r=>{say(`I need ${usd(r)} to move this one.`,'me');acts.innerHTML='';setTimeout(()=>{
+if(r<=limit&&(r>=limit-150||mood<3)){say(`Fine, ${usd(r)}. You drive a hard bargain.`);return finish(r)}
+const wild=r>limit*1.12;mood=Math.max(0,mood-(wild?2:1));offer=Math.min(limit,Math.max(offer,Math.round((offer+(Math.min(r,limit)-offer)*.5)/25)*25));
+say(mood===0?`${usd(offer)} is my final offer. Take it or leave it.`:wild?`${usd(r)}? That is far too high. I can do ${usd(offer)}.`:`I cannot do ${usd(r)}. How about ${usd(offer)}?`);paint();opts();acts.querySelector('button').focus({preventScroll:true})},calm?0:650)};
+const start=()=>{L=G[gi];open=offer=L[3];limit=Math.round((L[4]+Math.random()*(L[5]-L[4]))/25)*25;mood=3;log.innerHTML='';$('glane').textContent=L[0];$('ginfo').textContent=`${L[1]}, ${L[2]} miles`;paint();say(`I have a ${L[1].toLowerCase()} load, ${L[0]}. It pays ${usd(offer)}. Do you want it?`);opts()};start();
 const T=[...$('tabs').children],pick=i=>T.forEach((b,j)=>{b.setAttribute('aria-selected',i===j);b.tabIndex=i===j?0:-1;$(b.getAttribute('aria-controls')).hidden=i!==j});
 T.forEach((b,i)=>{b.addEventListener('click',()=>pick(i));b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=(i+d+T.length)%T.length;pick(n);T[n].focus()}})});
 }
