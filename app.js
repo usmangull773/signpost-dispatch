@@ -70,7 +70,7 @@ make('costcalc','c',[['Truck and trailer payment ($ a month)',2200,0,6000,50],['
 if($('fq')){const Q=[...document.querySelectorAll('#fl details')];$('fq').addEventListener('input',()=>{const s=$('fq').value.trim().toLowerCase();let n=0;Q.forEach(d=>{const ok=d.textContent.toLowerCase().includes(s);d.hidden=!ok;n+=ok});$('fz').hidden=n>0})}
 if($('cf')){
 $('cf').addEventListener('submit',e=>{e.preventDefault();const t=[['Name','name'],['Company','co'],['Phone','tel'],['Email','mail'],['MC / USDOT','mc'],['Equipment','eq'],['Trucks','num'],['Factoring','fac'],['Details','msg']].map(([l,k])=>[l,$('f-'+k).value.trim()]).filter(x=>x[1]).map(x=>x.join(': ')).join('\n'),m='New carrier setup\n'+t;
-$('out').value=m;$('wa').href='https://wa.me/15550100142?text='+encodeURIComponent(m);$('em').href='mailto:dispatch@example.com?subject='+encodeURIComponent('Carrier setup')+'&body='+encodeURIComponent(m);$('cp').textContent='Copy message';$('cf').hidden=true;$('done').hidden=false;$('done').focus()});
+$('out').value=m;$('wa').href='https://wa.me/923706750865?text='+encodeURIComponent(m);$('em').href='mailto:usman@loadbookers.com?subject='+encodeURIComponent('Carrier setup')+'&body='+encodeURIComponent(m);$('cp').textContent='Copy message';$('cf').hidden=true;$('done').hidden=false;$('done').focus()});
 $('ed').addEventListener('click',()=>{$('done').hidden=true;$('cf').hidden=false;$('f-name').focus()});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').value);$('cp').textContent='Copied'}catch{$('out').select();$('cp').textContent='Press Ctrl+C to copy'}});
 }
